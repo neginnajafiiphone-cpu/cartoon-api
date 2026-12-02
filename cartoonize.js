@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const { image } = req.body;
     if (!image) return res.status(400).json({ error: 'No image provided' });
 
-    const PROMPT = `Transform this image into a cute 3D Pixar-style animated character. Keep the same design, colors, markings and personality. Soft rounded 3D shapes, big expressive eyes, soft studio lighting, centered. Solid pure white background (#FFFFFF), no background shadows, no text.`;
+    const PROMPT = `Transform this photo into a high-detail cute 3D Pixar-style animated character figurine. Keep the exact same face, design, colors, markings and personality. Soft rounded 3D clay shapes, big expressive eyes, soft studio lighting, centered. Solid pure white background (#FFFFFF), no background shadows, no text.`;
 
     const response = await fetch('https://glif.app', {
       method: 'POST',
