@@ -1,10 +1,5 @@
 {
   "rewrites": [
     { "source": "/api/cartoonize", "destination": "/cartoonize.js" }
-  ],
-  "functions": {
-    "cartoonize.js": {
-      "maxDuration": 60
-    }
-  }
+  ]
 }
