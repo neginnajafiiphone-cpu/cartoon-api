@@ -1,11 +1,13 @@
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', 'https://printoria-store.myshopify.com/');
+  res.setHeader('Access-Control-Allow-Origin', 'https://myshopify.com');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   try {
     const { image } = req.body;
+    if (!image) return res.status(400).json({ error: 'No image provided' });
+
     const PROMPT = `Transform this image into a cute 3D Pixar-style animated character. Keep the same design, colors, markings and personality. Soft rounded 3D shapes, big expressive eyes, soft studio lighting, centered. Solid pure white background (#FFFFFF), no background shadows, no text.`;
 
     const response = await fetch('https://glif.app', {
@@ -23,16 +25,22 @@ export default async function handler(req, res) {
           name: "compose_project",
           arguments: {
             prompt: `${PROMPT} Reference image: ${image}`,
-            intelligence: "smart"
+            intelligence: "lite"
           }
         }
       })
     });
 
-    const data = await response.json();
-    const imageUrl = data?.result?.content?.[0]?.text || data?.output;
-    res.status(200).json({ imageUrl });
+    const text = await response.text();
+    const urlMatch = text.match(/https:\/\/[^\s"'\\]+\.(png|jpg|jpeg|webp)/i);
+
+    if (urlMatch) {
+      return res.status(200).json({ imageUrl: urlMatch[0] });
+    } else {
+      return res.status(500).json({ error: 'No image URL returned', details: text });
+    }
   } catch (error) {
-    res.status(500).json({ error: 'Failed to generate image' });
+    return res.status(500).json({ error: error.message });
   }
 }
+
